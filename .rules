@@ -1,0 +1,68 @@
+# Wonton Chili Oil Project — Rules & Workflows
+
+File ini berisi aturan wajib (Rules) dan alur kerja standar (Workflows) untuk pengerjaan proyek **Wonton Chili Oil**. Semua agen AI dan developer wajib mengikuti panduan ini dengan disiplin demi menjaga kualitas, estetika, dan kebersihan kode.
+
+---
+
+## Part 1: RULES (Aturan Wajib)
+
+### 1. Konvensi Penamaan File & Komponen
+*   **PHP Classes & Controllers:** Menggunakan `PascalCase` dengan akhiran peran (e.g., `LandingController.php`, `PostController.php`).
+*   **Eloquent Models:** Menggunakan `PascalCase` bentuk tunggal (singular) (e.g., `Post.php`, `Category.php`).
+*   **Database Migrations:** Menggunakan `snake_case` bentuk jamak (plural) diawali dengan aksi (e.g., `create_posts_table.php`).
+*   **Blade Views:** Menggunakan `kebab-case` huruf kecil seluruhnya dengan akhiran `.blade.php` (e.g., `landing.blade.php`, `menu-item.blade.php`). Kelompokkan dalam subfolder jika berkaitan dengan satu modul (e.g., `resources/views/blog/index.blade.php`).
+*   **Asset & Images:** Menggunakan `snake_case` huruf kecil dengan ekstensi `.webp` untuk optimalisasi gambar (e.g., `hero_wonton_chili.webp`, `menu_wonton_goreng.webp`). Simpan di `public/images/`.
+
+### 2. Standar Penulisan Kode
+*   **Indentasi:** 
+    *   **PHP:** 4 spaces (sesuai PSR-12).
+    *   **HTML/Blade/JS/CSS:** 2 spaces demi keterbacaan yang ringkas.
+*   **PHP Code Styling:** Wajib menjalankan Laravel Pint sebelum menyelesaikan tugas (`vendor/bin/pint --dirty --format agent` atau `pint` global) untuk merapikan kode secara otomatis.
+*   **Komentar Kode (Comments):**
+    *   Gunakan PHPDoc block (`/** ... */`) untuk mendokumentasikan method controller yang kompleks atau logika business logic.
+    *   Gunakan komentar Blade (`{{-- komentar --}}`) untuk dokumentasi template HTML agar tidak bocor ke output browser.
+    *   Gunakan comment standar `//` untuk logika interaktif JavaScript/Alpine.js.
+*   **CSS & Styling:** 
+    *   Prioritaskan utility-first classes dari **Tailwind CSS v4**.
+    *   Hindari penulisan inline style (`style="..."`) kecuali untuk nilai dinamis yang dihitung dari backend/JS (seperti posisi koordinat dinamis atau progress bar).
+
+### 3. Anti-Patterns (Hal yang Dilarang)
+*   **🚫 NO HARDCODED WHATSAPP NUMBER:** Dilarang keras menulis nomor WhatsApp secara manual di file Blade atau JavaScript.
+    *   *Solusi:* Simpan nomor di `.env` (e.g., `WHATSAPP_NUMBER=628xxxxxxxxx`) dan daftarkan di `config/services.php` atau `config/app.php`. Panggil di template menggunakan `config('services.whatsapp.number')`.
+*   **🚫 NO DUPLICATE COMPLEX TAILWIND CODE:** Dilarang mengulang puluhan utility classes Tailwind yang sama untuk elemen berulang (seperti kartu menu, tombol kustom).
+    *   *Solusi:* Ekstrak menjadi Blade Component (`resources/views/components/menu-card.blade.php`) atau gunakan `@include` / custom component Tailwind.
+*   **🚫 NO UNCOMPRESSED IMAGES:** Dilarang langsung mengunggah foto berformat JPG/PNG berukuran besar ke folder public.
+    *   *Solusi:* Kompres dan ubah ke format `.webp` terlebih dahulu sebelum dipasang.
+*   **🚫 NO RAW DATABASE QUERIES:** Hindari penulisan query SQL mentah menggunakan `DB::raw()` kecuali jika sangat terpaksa dan performa membutuhkannya. Gunakan Eloquent ORM.
+
+---
+
+## Part 2: WORKFLOWS (Alur Kerja Standar)
+
+### 1. Workflow Membuat Section Baru di Landing Page
+1.  **Analisis Visual:** Buka dan baca terlebih dahulu [ui_ux_guidelines.md](file:///d:/kidzz/projects/wonton-blog/docs/ui_ux_guidelines.md) untuk menyelaraskan skema warna, tipografi, dan efek (seperti *glassmorphism*).
+2.  **Pembuatan HTML/Blade:**
+    *   Tulis struktur HTML semantik (gunakan `<section id="nama-section">`, `<header>`, `<footer>`).
+    *   Terapkan prinsip *Mobile-First* saat menyusun responsivitas grid/flexbox (e.g., `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3`).
+3.  **Abstraksi Komponen:** Jika di dalam section terdapat elemen berulang (e.g. kartu menu), buatlah file Blade Component baru di folder `resources/views/components/`.
+4.  **Integrasi Aset:** Pastikan gambar yang dipakai memiliki deskripsi `alt="..."` yang SEO-friendly dan menggunakan lazy loading (`loading="lazy"`).
+
+### 2. Workflow Mengubah Konten (Teks / Gambar)
+1.  **Identifikasi Sumber Konten:**
+    *   Cek apakah konten bersifat statis (di dalam Blade) atau dinamis (dari database/config).
+2.  **Modifikasi Teks:**
+    *   Teks baru wajib diselaraskan dengan *Tone of Voice* brand (Warm, Appetizing, Playful) yang ada di `ui_ux_guidelines.md`.
+3.  **Modifikasi Gambar:**
+    *   Pastikan gambar baru dikonversi ke format `.webp`.
+    *   Simpan gambar di `public/images/`.
+    *   Ganti path gambar lama ke path gambar baru di kode. Jangan lupa hapus aset lama di folder `public/images/` jika sudah tidak digunakan untuk menjaga kebersihan repositori.
+
+### 3. Workflow Sebelum Menyatakan Task Selesai (Review Checklist)
+Sebelum menyerahkan hasil pekerjaan kepada user atau melakukan commit, jalankan checklist berikut:
+
+- [ ] **Responsiveness Check:** Uji tampilan halaman pada 3 viewport (Mobile: 375px+, Tablet: 768px+, Desktop: 1200px+). Pastikan tidak ada konten yang terpotong atau overflow horizontal.
+- [ ] **Formatting & Linting:**
+    *   Jalankan command formatter PHP: `vendor/bin/pint --dirty --format agent`.
+- [ ] **Browser Console Check:** Buka DevTools di browser, pastikan tidak ada error berwarna merah (JavaScript errors, 404 assets, mix-content).
+- [ ] **Interactive Check:** Uji fungsionalitas interaktif (e.g. tab kategori menu berpindah dengan benar, tombol WhatsApp mengarah ke chat dengan format pesan yang tepat).
+- [ ] **Tests Execution:** Jika mengubah backend/blog, jalankan unit/feature tests dengan command `php artisan test` atau `pest`. Pastikan statusnya `PASS`.
